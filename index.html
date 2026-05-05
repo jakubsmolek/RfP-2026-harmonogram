@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rock for People 2026 — Harmonogram</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=Barlow+Condensed:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0a0a0a;
+  --surface: #141414;
+  --border: #222;
+  --text: #f0f0f0;
+  --muted: #555;
+  --accent: #e8ff00;
+  --row-h: 72px;
+  --px-per-min: 3.2px; /* 1 minuta = 3.2px */
+  --label-w: 160px;
+  --time-h: 36px;
+
+  /* priority colors */
+  --must: #4ade80;
+  --must-bg: #052010;
+  --nice: #fb923c;
+  --nice-bg: #1f0d00;
+  --skip: #444;
+  --skip-bg: #181818;
+  --none: #e8e8e8;
+  --none-bg: #2a2a2a;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Barlow Condensed', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── HEADER ── */
+.header {
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--bg);
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  flex: 1;
+}
+
+.logo {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 22px;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  color: var(--text);
+}
+.logo span { color: var(--accent); }
+
+.day-tabs {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.day-tab {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 6px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  border-radius: 3px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.day-tab:hover { border-color: #444; color: var(--text); }
+.day-tab.active { background: var(--accent); color: #000; border-color: var(--accent); }
+
+/* ── LEGEND ── */
+.legend {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 10px 24px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.leg {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 5px 12px;
+  border-radius: 3px;
+  cursor: pointer;
+  border: 1.5px solid transparent;
+  transition: all 0.15s;
+  user-select: none;
+}
+.leg:hover { opacity: 0.8; }
+.leg.active { border-color: currentColor; }
+
+.leg-dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+
+.leg[data-p="must"]  { background: #052010;  color: #4ade80;  }
+.leg[data-p="nice"]  { background: #1f0d00;  color: #fb923c;  }
+.leg[data-p="skip"]  { background: #111; color: #333; }
+.leg[data-p="none"]  { background: #1a1a1a; color: #555; }
+
+.leg[data-p="must"] .leg-dot  { background: #4ade80; }
+.leg[data-p="nice"] .leg-dot  { background: #fb923c; }
+.leg[data-p="skip"] .leg-dot  { background: #333; }
+.leg[data-p="none"] .leg-dot  { background: #444; }
+
+.leg-hint {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--muted);
+  margin-left: auto;
+  padding: 5px 0;
+  letter-spacing: 0.08em;
+}
+
+/* ── TIMELINE WRAPPER ── */
+/* Two-column: fixed labels left, scrollable tracks right */
+.tl-wrap {
+  display: flex;
+  align-items: flex-start;
+}
+
+/* LEFT: fixed label column */
+.tl-labels {
+  flex-shrink: 0;
+  width: var(--label-w);
+  border-right: 1px solid var(--border);
+  position: sticky;
+  left: 0;
+  z-index: 20;
+  background: var(--bg);
+}
+
+.tl-labels .label-spacer {
+  height: var(--time-h);
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.stage-label {
+  width: var(--label-w);
+  min-width: var(--label-w);
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  box-sizing: border-box;
+}
+
+.stage-label .label-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  margin-right: 8px;
+  flex-shrink: 0;
+}
+
+/* RIGHT: scrollable tracks */
+.tl-scroll {
+  overflow-x: auto;
+  overflow-y: visible;
+  flex: 1;
+  padding-bottom: 32px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.tl-scroll::-webkit-scrollbar { height: 6px; }
+.tl-scroll::-webkit-scrollbar-track { background: var(--bg); }
+.tl-scroll::-webkit-scrollbar-thumb { background: #2a2a2a; border-radius: 3px; }
+
+/* TIME RULER (inside scroll area) */
+.time-ruler {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  height: var(--time-h);
+  min-width: max-content;
+}
+
+.ruler-ticks {
+  position: relative;
+  height: 100%;
+}
+
+.tick {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.tick-line {
+  width: 1px;
+  flex: 1;
+  background: var(--border);
+}
+
+.tick-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+  padding: 0 0 4px 4px;
+  line-height: 1;
+  position: absolute;
+  bottom: 0;
+  left: 3px;
+  white-space: nowrap;
+}
+
+/* STAGE ROWS */
+.stage-rows {
+  display: flex;
+  flex-direction: column;
+  min-width: max-content;
+}
+
+.stage-row {
+  display: flex;
+  min-height: var(--row-h);
+  border-bottom: 1px solid var(--border);
+  position: relative;
+}
+
+.stage-row:last-child { border-bottom: none; }
+
+.stage-track {
+  position: relative;
+  flex: 1;
+}
+
+/* vertical grid lines on track */
+.stage-track::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    to right,
+    transparent,
+    transparent calc(var(--px-per-min) * 30 - 1px),
+    var(--border) calc(var(--px-per-min) * 30 - 1px),
+    var(--border) calc(var(--px-per-min) * 30)
+  );
+  pointer-events: none;
+  opacity: 0.5;
+}
+
+/* ACT BLOCKS */
+.act {
+  position: absolute;
+  top: 6px;
+  height: calc(var(--row-h) - 12px);
+  border-radius: 3px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 9px;
+  border: 1.5px solid transparent;
+  user-select: none;
+}
+
+.act:hover { filter: brightness(1.15); transform: scaleY(1.04); z-index: 5; }
+
+/* priority styles */
+.act[data-p="none"] {
+  background: #2e2e2e;
+  border-color: #444;
+  color: #d0d0d0;
+}
+.act[data-p="must"] {
+  background: var(--must-bg);
+  border-color: var(--must);
+  color: var(--must);
+  box-shadow: 0 0 12px #4ade8030;
+}
+.act[data-p="nice"] {
+  background: var(--nice-bg);
+  border-color: var(--nice);
+  color: var(--nice);
+  box-shadow: 0 0 10px #fb923c25;
+}
+.act[data-p="skip"] {
+  background: #111;
+  border-color: #1e1e1e;
+  color: #333;
+  opacity: 0.4;
+}
+
+.act-name {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.act-time-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  opacity: 0.75;
+  margin-top: 4px;
+  white-space: nowrap;
+}
+
+/* ── PRIORITY PICKER POPUP ── */
+.picker {
+  position: fixed;
+  z-index: 999;
+  background: #1a1a1a;
+  border: 1px solid #333;
+  border-radius: 6px;
+  padding: 8px;
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+  box-shadow: 0 8px 32px #000a;
+  min-width: 180px;
+}
+
+.picker.show { display: flex; }
+
+.picker-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 16px;
+  letter-spacing: 0.06em;
+  padding: 4px 8px 8px;
+  border-bottom: 1px solid #2a2a2a;
+  margin-bottom: 4px;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.picker-opt {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  padding: 8px 12px;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: all 0.1s;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.picker-opt:hover { filter: brightness(1.2); }
+.picker-opt[data-v="must"] { background: #052010; color: #4ade80; }
+.picker-opt[data-v="nice"] { background: #1f0d00; color: #fb923c; }
+.picker-opt[data-v="skip"] { background: #111; color: #444; }
+.picker-opt[data-v="none"] { background: #1a1a1a; color: #555; }
+
+.picker-opt .opt-icon { font-size: 16px; }
+
+/* ── DAY PANEL ── */
+.day-panel { display: none; }
+.day-panel.active { display: block; }
+
+/* ── CONFLICT BADGE ── */
+.conflict-dot {
+  position: absolute;
+  top: 3px; right: 3px;
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: #ff4444;
+  display: none;
+}
+.act[data-p="must"] .conflict-dot,
+.act[data-p="nice"] .conflict-dot { display: block; }
+
+/* ── PRINT BUTTON ── */
+.btn-print {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 7px 16px;
+  background: transparent;
+  border: 1px solid #555;
+  color: #aaa;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+.btn-print:hover { border-color: var(--text); color: var(--text); }
+
+/* ── PRINT STYLES ── */
+@media print {
+  @page { size: A4 landscape; margin: 8mm; }
+
+  body { background: #fff !important; color: #000 !important; }
+
+  .header, .legend, .btn-print { display: none !important; }
+
+  .day-panel { display: none !important; }
+  .day-panel.print-active { display: block !important; }
+
+  .tl-wrap { display: flex !important; transform-origin: top left; }
+
+  .tl-labels { position: relative !important; background: #fff !important; border-right: 1px solid #ccc !important; }
+  .label-spacer { border-bottom: 1px solid #ccc !important; }
+  .stage-label { background: #fff !important; color: #333 !important; border-bottom: 1px solid #eee !important; font-size: 9px !important; padding: 0 5px !important; height: var(--row-h) !important; }
+
+  .tl-scroll { overflow: visible !important; }
+  .time-ruler { position: relative !important; background: #fff !important; border-bottom: 1px solid #ccc !important; }
+  .tick-label { color: #555 !important; font-size: 9px !important; }
+  .tick-line { background: #ddd !important; }
+
+  .stage-row { border-bottom: 1px solid #eee !important; }
+  .stage-track::before { opacity: 0.2 !important; }
+
+  .act[data-p="none"]  { background: #e8e8e8 !important; border-color: #bbb !important; color: #333 !important; }
+  .act[data-p="must"]  { background: #d4f5dd !important; border-color: #22c55e !important; color: #166534 !important; box-shadow: none !important; }
+  .act[data-p="nice"]  { background: #fef3c7 !important; border-color: #f59e0b !important; color: #92400e !important; box-shadow: none !important; }
+  .act[data-p="skip"]  { background: #f5f5f5 !important; border-color: #ddd !important; color: #bbb !important; opacity: 0.5 !important; }
+
+  .act-name { font-size: 9px !important; }
+  .act-time-label { font-size: 7px !important; }
+  .conflict-dot { display: none !important; }
+
+  .print-day-label {
+    display: block !important;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 16px;
+    padding: 4px 0 4px;
+    border-bottom: 1.5px solid #000;
+    margin-bottom: 3px;
+    color: #000;
+  }
+}
+
+.print-day-label { display: none; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <div class="logo">Rock for <span>People</span> <span style="color:#555;font-size:16px">2026</span></div>
+    <div class="day-tabs">
+      <button class="day-tab active" onclick="switchDay('st')">St 10. 6.</button>
+      <button class="day-tab" onclick="switchDay('ct')">Čt 11. 6.</button>
+      <button class="day-tab" onclick="switchDay('pa')">Pá 12. 6.</button>
+      <button class="day-tab" onclick="switchDay('so')">So 13. 6.</button>
+      <button class="day-tab" onclick="switchDay('ne')">Ne 14. 6.</button>
+    </div>
+  </div>
+  <button class="btn-print" onclick="printDay()">🖨 Tisk</button>
+</div>
+
+<!-- LEGEND -->
+<div class="legend">
+  <span class="leg" data-p="must"><span class="leg-dot"></span>⭐ Must see</span>
+  <span class="leg" data-p="nice"><span class="leg-dot"></span>👍 Nice to have</span>
+  <span class="leg" data-p="skip"><span class="leg-dot"></span>✗ Přeskočím</span>
+  <span class="leg" data-p="none"><span class="leg-dot"></span>Neohodnoceno</span>
+  <span class="leg-hint">← klikni na kapelu pro přiřazení priority</span>
+</div>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- STŘEDA 10. 6. -->
+<!-- ══════════════════════════════════════════════ -->
+<div class="day-panel active" id="panel-st">
+  <div class="print-day-label">Rock for People 2026 — Středa 10. června</div>
+  <div class="tl-wrap">
+    <div class="tl-labels" id="labels-st"></div>
+    <div class="tl-scroll" id="tl-st"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- ČTVRTEK 11. 6. -->
+<!-- ══════════════════════════════════════════════ -->
+<div class="day-panel" id="panel-ct">
+  <div class="print-day-label">Rock for People 2026 — Čtvrtek 11. června</div>
+  <div class="tl-wrap">
+    <div class="tl-labels" id="labels-ct"></div>
+    <div class="tl-scroll" id="tl-ct"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- PÁTEK 12. 6. -->
+<!-- ══════════════════════════════════════════════ -->
+<div class="day-panel" id="panel-pa">
+  <div class="print-day-label">Rock for People 2026 — Pátek 12. června</div>
+  <div class="tl-wrap">
+    <div class="tl-labels" id="labels-pa"></div>
+    <div class="tl-scroll" id="tl-pa"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- SOBOTA 13. 6. -->
+<!-- ══════════════════════════════════════════════ -->
+<div class="day-panel" id="panel-so">
+  <div class="print-day-label">Rock for People 2026 — Sobota 13. června</div>
+  <div class="tl-wrap">
+    <div class="tl-labels" id="labels-so"></div>
+    <div class="tl-scroll" id="tl-so"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- NEDĚLE 14. 6. -->
+<!-- ══════════════════════════════════════════════ -->
+<div class="day-panel" id="panel-ne">
+  <div class="print-day-label">Rock for People 2026 — Neděle 14. června</div>
+  <div class="tl-wrap">
+    <div class="tl-labels" id="labels-ne"></div>
+    <div class="tl-scroll" id="tl-ne"></div>
+  </div>
+</div>
+
+<!-- PRIORITY PICKER -->
+<div class="picker" id="picker">
+  <div class="picker-title" id="picker-title">Kapela</div>
+  <div class="picker-opt" data-v="must"><span class="opt-icon">⭐</span> Must see</div>
+  <div class="picker-opt" data-v="nice"><span class="opt-icon">👍</span> Nice to have</div>
+  <div class="picker-opt" data-v="skip"><span class="opt-icon">✗</span> Přeskočím</div>
+  <div class="picker-opt" data-v="none"><span class="opt-icon">○</span> Zrušit</div>
+</div>
+
+<script>
+// ── DATA ─────────────────────────────────────────
+const STAGES = [
+  { id: 'mastercard', name: 'Mastercard Stage',      color: '#e8ff00' },
+  { id: 'rfp',        name: 'RFP Stage',             color: '#ff6b35' },
+  { id: 'e2',         name: 'E2 Stage',              color: '#00d4ff' },
+  { id: 'svoboda',    name: 'Petr Svoboda Stage',    color: '#ff3c82' },
+  { id: 'ct',         name: 'ČT art Stage',          color: '#a855f7' },
+  { id: 'reflex',     name: 'Reflex Stage',          color: '#22c55e' },
+  { id: 'ecoflow',    name: 'EcoFlow Stage',         color: '#f97316' },
+  { id: 'karaoke',    name: 'Karaoke Stage',         color: '#94a3b8' },
+];
+
+// time as minutes from midnight (or +1440 for next day)
+function t(h, m) { return h * 60 + m; }
+function tn(h, m) { return (h + 24) * 60 + m; } // after midnight
+
+const DAYS = {
+  st: {
+    label: 'Středa 10. 6.',
+    start: t(11,0), end: tn(2,30),
+    acts: [
+      // mastercard
+      { stage: 'mastercard', name: 'Magnolia Park',         s: t(13,40), e: t(14,25) },
+      { stage: 'mastercard', name: 'The Wombats',           s: t(15,35), e: t(16,35) },
+      { stage: 'mastercard', name: 'The Pretty Reckless',   s: t(18,10), e: t(19,25) },
+      { stage: 'mastercard', name: 'Gorillaz',              s: t(21,30), e: t(23,0)  },
+      // rfp
+      { stage: 'rfp',        name: 'We Came As Romans',     s: t(12,50), e: t(13,35) },
+      { stage: 'rfp',        name: 'Bloodywood',            s: t(14,30), e: t(15,30) },
+      { stage: 'rfp',        name: 'Megadeth',              s: t(16,40), e: t(17,55) },
+      { stage: 'rfp',        name: 'Electric Callboy',      s: t(19,40), e: t(21,10) },
+      // e2
+      { stage: 'e2',         name: 'Special Guest (MC)',    s: t(11,30), e: t(12,15) },
+      { stage: 'e2',         name: 'Kublai Khan TX',        s: t(13,5),  e: t(13,50) },
+      { stage: 'e2',         name: 'VOILÀ',                 s: t(14,45), e: t(15,30) },
+      { stage: 'e2',         name: 'Lenka Dusilová & David Koller', s: t(16,25), e: t(17,10) },
+      { stage: 'e2',         name: 'Static-X',              s: t(18,5),  e: t(18,50) },
+      { stage: 'e2',         name: 'Die Spitz',             s: t(20,0),  e: t(21,0)  },
+      { stage: 'e2',         name: 'Trivium',               s: t(23,0),  e: tn(0,0)  },
+      { stage: 'e2',         name: 'Joey Valence & Brae',   s: tn(0,30), e: tn(2,0)  },
+      // svoboda
+      { stage: 'svoboda',    name: 'Byt číslo 4',           s: t(12,20), e: t(13,0)  },
+      { stage: 'svoboda',    name: 'Mouth Culture',         s: t(13,55), e: t(14,40) },
+      { stage: 'svoboda',    name: 'Nevertel',              s: t(15,35), e: t(16,20) },
+      { stage: 'svoboda',    name: 'Gurriers',              s: t(17,15), e: t(18,0)  },
+      { stage: 'svoboda',    name: 'Water From Your Eyes',  s: t(18,55), e: t(19,40) },
+      { stage: 'svoboda',    name: 'Tchert',                s: t(21,45), e: t(22,30) },
+      // ct art
+      { stage: 'ct',         name: 'Circus Brothers',       s: t(12,45), e: t(13,30) },
+      { stage: 'ct',         name: 'Tolstoys',              s: t(14,15), e: t(15,0)  },
+      { stage: 'ct',         name: 'Ecca Vandal',           s: t(15,45), e: t(16,30) },
+      { stage: 'ct',         name: 'As It Is',              s: t(17,15), e: t(18,0)  },
+      { stage: 'ct',         name: 'TX2',                   s: t(18,45), e: t(19,30) },
+      { stage: 'ct',         name: 'Genesis Owusu',         s: t(20,10), e: t(20,55) },
+      { stage: 'ct',         name: 'Boundaries',            s: t(21,35), e: t(22,20) },
+      { stage: 'ct',         name: 'thrown',                s: t(23,0),  e: tn(0,0)  },
+      { stage: 'ct',         name: 'Alyx Holcombe',         s: tn(0,30), e: tn(1,30) },
+      // reflex
+      { stage: 'reflex',     name: 'Planetrox 2026',        s: t(12,5),  e: t(12,50) },
+      { stage: 'reflex',     name: 'Planetrox 2026',        s: t(13,45), e: t(14,30) },
+      { stage: 'reflex',     name: 'Planetrox 2026',        s: t(15,55), e: t(16,40) },
+      { stage: 'reflex',     name: 'Planetrox 2026',        s: t(18,45), e: t(19,30) },
+      { stage: 'reflex',     name: 'Mønødream',             s: t(21,15), e: t(22,0)  },
+      { stage: 'reflex',     name: 'Zuzaně Navarové…',      s: tn(0,0),  e: tn(1,30) },
+      // ecoflow
+      { stage: 'ecoflow',    name: 'Bazzookas',             s: t(12,45), e: t(13,25) },
+      { stage: 'ecoflow',    name: 'Cherryholt',            s: t(14,40), e: t(15,20) },
+      { stage: 'ecoflow',    name: 'Kašpárek v rohlíku',    s: t(17,10), e: t(17,55) },
+      { stage: 'ecoflow',    name: 'Néstor Álvarez & OGA',  s: t(19,30), e: t(20,10) },
+      { stage: 'ecoflow',    name: 'supermodel*',           s: t(20,40), e: t(21,20) },
+      { stage: 'ecoflow',    name: 'Pendl',                 s: t(23,15), e: tn(0,45) },
+      // karaoke
+      { stage: 'karaoke',    name: 'Special Guest (MC)',    s: t(10,10), e: t(10,50) },
+      { stage: 'karaoke',    name: 'Karaoke',               s: t(11,30), e: t(12,15) },
+      { stage: 'karaoke',    name: 'Karaoke',               s: t(12,45), e: t(13,30) },
+      { stage: 'karaoke',    name: 'Karaoke',               s: t(14,40), e: t(15,25) },
+    ]
+  },
+
+  ct: {
+    label: 'Čtvrtek 11. 6.',
+    start: t(11,0), end: tn(1,30),
+    acts: [
+      { stage: 'mastercard', name: 'Set It Off',            s: t(12,15), e: t(13,0)  },
+      { stage: 'mastercard', name: 'The Plot In You',       s: t(13,55), e: t(14,40) },
+      { stage: 'mastercard', name: 'Breaking Benjamin',     s: t(15,50), e: t(16,50) },
+      { stage: 'mastercard', name: 'BABYMETAL',             s: t(18,10), e: t(19,25) },
+      { stage: 'mastercard', name: 'Limp Bizkit',           s: t(21,30), e: t(23,0)  },
+      { stage: 'rfp',        name: 'Thornhill',             s: t(11,25), e: t(12,10) },
+      { stage: 'rfp',        name: 'Wohnout',               s: t(13,5),  e: t(13,50) },
+      { stage: 'rfp',        name: 'Social Distortion',     s: t(14,45), e: t(15,45) },
+      { stage: 'rfp',        name: 'All Time Low',          s: t(16,55), e: t(17,55) },
+      { stage: 'rfp',        name: 'Papa Roach',            s: t(19,40), e: t(21,10) },
+      { stage: 'e2',         name: 'MC Gey & Live Band',    s: t(11,25), e: t(12,10) },
+      { stage: 'e2',         name: 'letlive.',              s: t(13,5),  e: t(13,50) },
+      { stage: 'e2',         name: 'Catch Your Breath',     s: t(14,45), e: t(15,30) },
+      { stage: 'e2',         name: 'Blood Incantation',     s: t(16,25), e: t(17,10) },
+      { stage: 'e2',         name: 'Destroy Boys',          s: t(18,5),  e: t(18,50) },
+      { stage: 'e2',         name: 'Yard Act',              s: t(19,50), e: t(20,50) },
+      { stage: 'e2',         name: 'The All-American Rejects', s: t(23,0), e: tn(0,0) },
+      { stage: 'e2',         name: 'Gleb',                  s: tn(0,30), e: tn(1,30) },
+      { stage: 'svoboda',    name: 'Banks Arcade',          s: t(12,15), e: t(13,0)  },
+      { stage: 'svoboda',    name: 'The Pretty Wild',       s: t(13,55), e: t(14,40) },
+      { stage: 'svoboda',    name: 'Radio Free Alice',      s: t(15,35), e: t(16,20) },
+      { stage: 'svoboda',    name: 'Last Train',            s: t(17,15), e: t(18,0)  },
+      { stage: 'svoboda',    name: 'Barns Courtney',        s: t(18,55), e: t(19,40) },
+      { stage: 'svoboda',    name: 'Deki Alem',             s: t(20,50), e: t(21,35) },
+      { stage: 'svoboda',    name: 'Dizzlove',              s: t(22,15), e: t(23,0)  },
+      { stage: 'ct',         name: 'Quicksand',             s: t(17,20), e: t(18,5)  },
+      { stage: 'ct',         name: 'James Cole & Idea',     s: t(18,45), e: t(19,30) },
+      { stage: 'ct',         name: 'Etta Marcus',           s: t(20,10), e: t(20,55) },
+      { stage: 'ct',         name: 'Vltava',                s: t(21,35), e: t(22,20) },
+      { stage: 'ct',         name: 'Melrose Avenue',        s: t(23,0),  e: tn(0,0)  },
+      { stage: 'reflex',     name: 'Frankie & The Deadbeats', s: t(18,45), e: t(19,30) },
+      { stage: 'reflex',     name: 'The Fialky',            s: t(21,20), e: t(22,5)  },
+      { stage: 'reflex',     name: 'DeSade X Denoi',        s: t(23,0),  e: tn(0,0)  },
+      { stage: 'reflex',     name: 'Klubovna Afterparty',   s: tn(0,30), e: tn(1,30) },
+      { stage: 'ecoflow',    name: 'Indoor Foxes',          s: t(14,55), e: t(15,35) },
+      { stage: 'ecoflow',    name: 'Wóďa a Dekorace',       s: t(17,15), e: t(17,55) },
+      { stage: 'ecoflow',    name: 'Wyfe',                  s: t(19,30), e: t(20,10) },
+      { stage: 'ecoflow',    name: 'Special Guest (MC)',    s: t(23,15), e: tn(0,0)  },
+      { stage: 'karaoke',    name: 'Special Guest (MC)',    s: t(10,10), e: t(10,50) },
+      { stage: 'karaoke',    name: 'Karaoke',               s: t(11,30), e: t(12,15) },
+      { stage: 'karaoke',    name: 'Karaoke',               s: t(13,0),  e: t(13,45) },
+      { stage: 'karaoke',    name: 'Karaoke',               s: t(14,40), e: t(15,25) },
+    ]
+  },
+
+  pa: {
+    label: 'Pátek 12. 6.',
+    start: t(11,0), end: tn(3,0),
+    acts: [
+      { stage: 'mastercard', name: 'Basement',              s: t(13,20), e: t(14,5)  },
+      { stage: 'mastercard', name: 'Ben Cristovao',         s: t(15,0),  e: t(15,45) },
+      { stage: 'mastercard', name: 'Tom Morello',           s: t(16,40), e: t(17,40) },
+      { stage: 'mastercard', name: 'A Day To Remember',     s: t(19,0),  e: t(20,15) },
+      { stage: 'mastercard', name: 'Bring Me The Horizon',  s: t(21,45), e: t(23,15) },
+      { stage: 'rfp',        name: 'South Arcade',          s: t(12,30), e: t(13,15) },
+      { stage: 'rfp',        name: 'Gatecreeper',           s: t(14,10), e: t(14,55) },
+      { stage: 'rfp',        name: 'Dinosaur Pile-Up',      s: t(15,50), e: t(16,35) },
+      { stage: 'rfp',        name: 'Bilmuri',               s: t(17,45), e: t(18,45) },
+      { stage: 'rfp',        name: 'Wolf Alice',            s: t(20,30), e: t(21,30) },
+      { stage: 'rfp',        name: 'Three Days Grace',      s: t(23,30), e: tn(1,0)  },
+      { stage: 'e2',         name: 'Ego Kill Talent',       s: t(12,0),  e: t(12,45) },
+      { stage: 'e2',         name: 'Trash Boat',            s: t(13,40), e: t(14,25) },
+      { stage: 'e2',         name: 'Dying Wish',            s: t(15,20), e: t(16,5)  },
+      { stage: 'e2',         name: 'Jiří Pavlica & Hradišťan', s: t(17,0), e: t(17,45) },
+      { stage: 'e2',         name: 'ivri',                  s: t(18,40), e: t(19,25) },
+      { stage: 'e2',         name: 'High Vis',              s: t(20,30), e: t(21,30) },
+      { stage: 'e2',         name: 'Tata Bojs',             s: tn(0,0),  e: tn(1,10) },
+      { stage: 'e2',         name: 'SVDDEN DEATH',          s: tn(1,55), e: tn(3,0)  },
+      { stage: 'svoboda',    name: 'The Clause',            s: t(12,50), e: t(13,35) },
+      { stage: 'svoboda',    name: 'Ankor',                 s: t(14,30), e: t(15,15) },
+      { stage: 'svoboda',    name: 'Dave Lofts',            s: t(16,10), e: t(16,55) },
+      { stage: 'svoboda',    name: 'Private School',        s: t(17,50), e: t(18,35) },
+      { stage: 'svoboda',    name: 'unpeople',              s: t(19,45), e: t(20,30) },
+      { stage: 'svoboda',    name: 'Kvietah',               s: t(21,30), e: t(22,15) },
+      { stage: 'svoboda',    name: 'VOWER',                 s: t(23,15), e: tn(0,0)  },
+      { stage: 'svoboda',    name: 'Glare',                 s: tn(1,10), e: tn(1,55) },
+      { stage: 'ct',         name: 'Lottery Winners',       s: t(19,20), e: t(20,5)  },
+      { stage: 'ct',         name: 'Zero 9:36',             s: t(20,45), e: t(21,30) },
+      { stage: 'ct',         name: 'FVLCRVM',               s: t(22,10), e: t(22,55) },
+      { stage: 'ct',         name: 'Gaerea',                s: t(23,35), e: tn(0,20) },
+      { stage: 'ct',         name: 'Ventolin',              s: tn(1,0),  e: tn(2,0)  },
+      { stage: 'reflex',     name: 'Startér: teige',        s: t(18,45), e: t(19,30) },
+      { stage: 'reflex',     name: 'Marie April',           s: t(22,45), e: t(23,30) },
+      { stage: 'reflex',     name: 'Madface',               s: tn(0,30), e: tn(1,30) },
+      { stage: 'reflex',     name: 'Leduy + Bea',           s: tn(1,30), e: tn(3,0)  },
+      { stage: 'ecoflow',    name: 'Any Young Mechanic',    s: t(15,50), e: t(16,30) },
+      { stage: 'ecoflow',    name: 'UE',                    s: t(17,40), e: t(18,25) },
+      { stage: 'ecoflow',    name: 'FVCK_KVLT',             s: t(20,30), e: t(21,15) },
+      { stage: 'ecoflow',    name: 'Noisy Pots',            s: t(23,30), e: tn(0,30) },
+      { stage: 'karaoke',    name: 'Special Guest (MC)',    s: t(10,10), e: t(10,50) },
+      { stage: 'karaoke',    name: 'Karaoke',               s: t(11,30), e: t(12,15) },
+      { stage: 'karaoke',    name: 'Karaoke',               s: t(14,10), e: t(14,55) },
+      { stage: 'karaoke',    name: 'Karaoke',               s: t(15,50), e: t(16,35) },
+    ]
+  },
+
+  so: {
+    label: 'Sobota 13. 6.',
+    start: t(11,0), end: tn(3,0),
+    acts: [
+      { stage: 'mastercard', name: 'Kid Kapichi',           s: t(14,0),  e: t(14,45) },
+      { stage: 'mastercard', name: 'Alessi Rose',           s: t(15,40), e: t(16,25) },
+      { stage: 'mastercard', name: 'Don Broco',             s: t(17,20), e: t(18,20) },
+      { stage: 'mastercard', name: 'Nothing But Thieves',   s: t(19,30), e: t(20,45) },
+      { stage: 'mastercard', name: 'Halsey',                s: t(22,10), e: t(23,40) },
+      { stage: 'rfp',        name: 'Police Symphony Orchestra', s: t(13,10), e: t(13,55) },
+      { stage: 'rfp',        name: 'Bury Tomorrow',         s: t(14,50), e: t(15,35) },
+      { stage: 'rfp',        name: 'Sofian Medjmedj',       s: t(16,30), e: t(17,15) },
+      { stage: 'rfp',        name: 'Yonaka',                s: t(18,25), e: t(19,25) },
+      { stage: 'rfp',        name: 'blackbear',             s: t(20,50), e: t(21,50) },
+      { stage: 'rfp',        name: 'Within Temptation',     s: t(23,45), e: tn(1,0)  },
+      { stage: 'e2',         name: 'Calva Louise',          s: t(12,30), e: t(13,15) },
+      { stage: 'e2',         name: 'Berlin Manson',         s: t(14,10), e: t(14,55) },
+      { stage: 'e2',         name: 'I Killed The Prom Queen', s: t(15,50), e: t(16,35) },
+      { stage: 'e2',         name: 'Malevolence',           s: t(17,30), e: t(18,15) },
+      { stage: 'e2',         name: 'PRESIDENT',             s: t(19,10), e: t(19,55) },
+      { stage: 'e2',         name: 'Silent Planet',         s: t(20,50), e: t(21,50) },
+      { stage: 'e2',         name: 'Babyshambles',          s: tn(0,0),  e: tn(1,0)  },
+      { stage: 'e2',         name: 'Delta Heavy',           s: tn(1,45), e: tn(3,0)  },
+      { stage: 'svoboda',    name: 'Grade 2',               s: t(13,20), e: t(14,5)  },
+      { stage: 'svoboda',    name: 'Westside Cowboy',       s: t(15,0),  e: t(15,45) },
+      { stage: 'svoboda',    name: 'overpass',              s: t(16,40), e: t(17,25) },
+      { stage: 'svoboda',    name: 'Keo',                   s: t(18,20), e: t(19,5)  },
+      { stage: 'svoboda',    name: 'spill tab',             s: t(20,0),  e: t(20,45) },
+      { stage: 'svoboda',    name: 'REZN',                  s: t(23,15), e: tn(0,0)  },
+      { stage: 'svoboda',    name: 'ALT BLK ERA',           s: tn(1,0),  e: tn(1,45) },
+      { stage: 'ct',         name: 'VENUS GRRRLS',          s: t(19,0),  e: t(19,45) },
+      { stage: 'ct',         name: 'SNAYX',                 s: t(20,30), e: t(21,15) },
+      { stage: 'ct',         name: 'The 900 (Tony Hawk Cover Band)', s: t(21,55), e: t(22,40) },
+      { stage: 'ct',         name: 'Holywatr',              s: t(23,20), e: tn(0,20) },
+      { stage: 'ct',         name: 'The Funeral Portrait',  s: tn(1,0),  e: tn(2,0)  },
+      { stage: 'reflex',     name: 'Overgrown',             s: t(19,25), e: t(20,10) },
+      { stage: 'reflex',     name: 'Hopes',                 s: t(21,50), e: t(22,35) },
+      { stage: 'reflex',     name: 'post-hudba',            s: t(23,30), e: tn(0,15) },
+      { stage: 'reflex',     name: 'ŠatySVlečkou',          s: tn(2,5),  e: tn(3,0)  },
+      { stage: 'ecoflow',    name: 'Acid Row',              s: t(16,30), e: t(17,10) },
+      { stage: 'ecoflow',    name: 'Simon Opp',             s: t(18,20), e: t(19,5)  },
+      { stage: 'ecoflow',    name: 'Elektrïck Mann',        s: t(21,25), e: t(22,10) },
+      { stage: 'karaoke',    name: 'Special Guest (MC)',    s: t(10,10), e: t(10,50) },
+      { stage: 'karaoke',    name: 'Karaoke',               s: t(11,30), e: t(12,15) },
+      { stage: 'karaoke',    name: 'Karaoke',               s: t(13,15), e: t(14,0)  },
+      { stage: 'karaoke',    name: 'Karaoke',               s: t(14,50), e: t(15,35) },
+    ]
+  },
+
+  ne: {
+    label: 'Neděle 14. 6.',
+    start: t(10,0), end: tn(0,0),
+    acts: [
+      { stage: 'mastercard', name: 'Loathe',                s: t(14,15), e: t(15,0)  },
+      { stage: 'mastercard', name: 'Queensrÿche',           s: t(15,55), e: t(16,40) },
+      { stage: 'mastercard', name: 'Alter Bridge',          s: t(17,50), e: t(18,50) },
+      { stage: 'mastercard', name: 'Iron Maiden',           s: t(20,40), e: t(22,50) },
+      { stage: 'rfp',        name: 'BLACKGOLD',             s: t(13,25), e: t(14,10) },
+      { stage: 'rfp',        name: 'Alice & Dan Bárta',     s: t(15,5),  e: t(15,50) },
+      { stage: 'rfp',        name: 'Knocked Loose',         s: t(16,45), e: t(17,45) },
+      { stage: 'rfp',        name: 'Saxon',                 s: t(19,5),  e: t(20,20) },
+      { stage: 'e2',         name: 'The Molotovs',          s: t(13,10), e: t(13,55) },
+      { stage: 'e2',         name: 'Militarie Gun',         s: t(14,40), e: t(15,25) },
+      { stage: 'e2',         name: 'Man With A Mission',    s: t(16,10), e: t(16,55) },
+      { stage: 'e2',         name: 'Sleep Theory',          s: t(17,45), e: t(18,30) },
+      { stage: 'e2',         name: 'Alexisonfire',          s: t(19,20), e: t(20,20) },
+      { stage: 'e2',         name: 'God Is An Astronaut',   s: t(23,0),  e: tn(0,0)  },
+      { stage: 'svoboda',    name: 'CHRPY',                 s: t(13,55), e: t(14,40) },
+      { stage: 'svoboda',    name: 'Gridiron',              s: t(15,25), e: t(16,10) },
+      { stage: 'svoboda',    name: 'The Lilacs',            s: t(16,55), e: t(17,40) },
+      { stage: 'svoboda',    name: 'Linka Moja',            s: t(18,30), e: t(19,15) },
+      { stage: 'svoboda',    name: 'Reflections of Karma',  s: t(20,20), e: t(21,5)  },
+      { stage: 'svoboda',    name: 'Midrift',               s: t(22,0),  e: t(22,45) },
+      { stage: 'ct',         name: 'vianova',               s: t(18,45), e: t(19,30) },
+      { stage: 'ct',         name: 'Rain City Drive',       s: t(21,0),  e: t(21,45) },
+      { stage: 'ct',         name: 'Scene Queen',           s: t(23,15), e: tn(0,0)  },
+      { stage: 'reflex',     name: 'Cold Meat Party',       s: t(17,45), e: t(18,30) },
+      { stage: 'reflex',     name: 'White Fruit Honey',     s: t(20,15), e: t(21,0)  },
+      { stage: 'ecoflow',    name: 'Hollow Suns',           s: t(10,10), e: t(10,50) },
+      { stage: 'ecoflow',    name: 'Excide',                s: t(11,30), e: t(12,10) },
+      { stage: 'ecoflow',    name: 'Frozen Poppyhead',      s: t(13,25), e: t(14,5)  },
+      { stage: 'ecoflow',    name: 'Lunarsea',              s: t(15,15), e: t(15,55) },
+      { stage: 'ecoflow',    name: 'Florence Black',        s: t(17,10), e: t(17,50) },
+      { stage: 'ecoflow',    name: 'The Atavists',          s: t(19,35), e: t(20,15) },
+      { stage: 'ecoflow',    name: 'N.O.H.A.',              s: t(23,15), e: tn(0,0)  },
+      { stage: 'karaoke',    name: 'Karaoke',               s: t(12,40), e: t(13,25) },
+      { stage: 'karaoke',    name: 'Karaoke',               s: t(15,0),  e: t(15,45) },
+      { stage: 'karaoke',    name: 'Karaoke',               s: t(16,45), e: t(17,30) },
+    ]
+  }
+};
+
+// ── PRIORITIES (persisted in localStorage) ──────
+let priorities = {};
+try { priorities = JSON.parse(localStorage.getItem('rfp_priorities') || '{}'); } catch(e) {}
+
+function savePriorities() {
+  try { localStorage.setItem('rfp_priorities', JSON.stringify(priorities)); } catch(e) {}
+}
+
+function actKey(day, stage, name, s) { return `${day}__${stage}__${name}__${s}`; }
+
+// ── RENDER ───────────────────────────────────────
+const PX = 3.2; // px per minute
+const LABEL_W = 160;
+
+function minToX(min, startMin) {
+  return (min - startMin) * PX;
+}
+
+function formatHM(min) {
+  const base = min % 1440;
+  const hh = Math.floor(base / 60);
+  const mm = base % 60;
+  return `${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;
+}
+
+function buildTimeline(dayKey) {
+  const day = DAYS[dayKey];
+  const labelsCol = document.getElementById('labels-' + dayKey);
+  const scrollCol = document.getElementById('tl-' + dayKey);
+  labelsCol.innerHTML = '';
+  scrollCol.innerHTML = '';
+
+  const totalMin = day.end - day.start;
+  const trackWidth = totalMin * PX + 40;
+
+  // collect stages that have acts today
+  const activeStages = STAGES.filter(s => day.acts.some(a => a.stage === s.id));
+
+  // ── LEFT: label spacer + stage labels ──
+  const spacer = document.createElement('div');
+  spacer.className = 'label-spacer';
+  labelsCol.appendChild(spacer);
+
+  activeStages.forEach(stage => {
+    const lbl = document.createElement('div');
+    lbl.className = 'stage-label';
+    lbl.style.borderLeft = `3px solid ${stage.color}`;
+    lbl.style.height = 'var(--row-h)';
+
+    const dot = document.createElement('span');
+    dot.className = 'label-dot';
+    dot.style.background = stage.color;
+    lbl.appendChild(dot);
+    lbl.appendChild(document.createTextNode(stage.name));
+    labelsCol.appendChild(lbl);
+  });
+
+  // ── RIGHT: time ruler ──
+  const ruler = document.createElement('div');
+  ruler.className = 'time-ruler';
+  ruler.style.width = trackWidth + 'px';
+
+  const ticks = document.createElement('div');
+  ticks.className = 'ruler-ticks';
+  ticks.style.width = trackWidth + 'px';
+
+  for (let m = day.start; m <= day.end; m += 30) {
+    const tick = document.createElement('div');
+    tick.className = 'tick';
+    tick.style.left = minToX(m, day.start) + 'px';
+
+    const label = document.createElement('div');
+    label.className = 'tick-label';
+    label.textContent = formatHM(m);
+    tick.appendChild(label);
+
+    const line = document.createElement('div');
+    line.className = 'tick-line';
+    tick.appendChild(line);
+
+    ticks.appendChild(tick);
+  }
+  ruler.appendChild(ticks);
+  scrollCol.appendChild(ruler);
+
+  // ── RIGHT: stage track rows ──
+  const rows = document.createElement('div');
+  rows.className = 'stage-rows';
+
+  activeStages.forEach(stage => {
+    const stageActs = day.acts.filter(a => a.stage === stage.id);
+
+    const row = document.createElement('div');
+    row.className = 'stage-row';
+
+    const track = document.createElement('div');
+    track.className = 'stage-track';
+    track.style.width = trackWidth + 'px';
+
+    stageActs.forEach(act => {
+      const key = actKey(dayKey, act.stage, act.name, act.s);
+      const prio = priorities[key] || 'none';
+      const dur = act.e - act.s;
+      const left = minToX(act.s, day.start);
+      const width = Math.max(dur * PX - 3, 20);
+
+      const block = document.createElement('div');
+      block.className = 'act';
+      block.dataset.p = prio;
+      block.dataset.key = key;
+      block.dataset.name = act.name;
+      block.style.left = left + 'px';
+      block.style.width = width + 'px';
+
+      const name = document.createElement('div');
+      name.className = 'act-name';
+      name.textContent = act.name;
+      block.appendChild(name);
+
+      const timeLabel = document.createElement('div');
+      timeLabel.className = 'act-time-label';
+      timeLabel.textContent = formatHM(act.s) + ' – ' + formatHM(act.e);
+      block.appendChild(timeLabel);
+
+      const cdot = document.createElement('div');
+      cdot.className = 'conflict-dot';
+      block.appendChild(cdot);
+
+      block.addEventListener('click', (e) => showPicker(e, key, act.name, dayKey));
+      track.appendChild(block);
+    });
+
+    row.appendChild(track);
+    rows.appendChild(row);
+  });
+
+  scrollCol.appendChild(rows);
+  updateConflicts(dayKey);
+}
+
+// ── CONFLICT DETECTION ───────────────────────────
+function updateConflicts(dayKey) {
+  const day = DAYS[dayKey];
+  const mustNice = day.acts.filter(a => {
+    const k = actKey(dayKey, a.stage, a.name, a.s);
+    const p = priorities[k] || 'none';
+    return p === 'must' || p === 'nice';
+  });
+
+  const scrollCol = document.getElementById('tl-' + dayKey);
+  scrollCol.querySelectorAll('.act').forEach(el => {
+    el.querySelector('.conflict-dot').style.display = 'none';
+  });
+
+  mustNice.forEach(a => {
+    mustNice.forEach(b => {
+      if (a === b) return;
+      if (a.stage === b.stage) return;
+      if (a.s < b.e && a.e > b.s) {
+        const ka = actKey(dayKey, a.stage, a.name, a.s);
+        const kb = actKey(dayKey, b.stage, b.name, b.s);
+        const ela = scrollCol.querySelector(`[data-key="${CSS.escape(ka)}"]`);
+        const elb = scrollCol.querySelector(`[data-key="${CSS.escape(kb)}"]`);
+        if (ela) ela.querySelector('.conflict-dot').style.display = 'block';
+        if (elb) elb.querySelector('.conflict-dot').style.display = 'block';
+      }
+    });
+  });
+}
+
+// ── PICKER ───────────────────────────────────────
+let currentPickerKey = null;
+let currentPickerDay = null;
+
+function showPicker(e, key, name, dayKey) {
+  e.stopPropagation();
+  currentPickerKey = key;
+  currentPickerDay = dayKey;
+
+  const picker = document.getElementById('picker');
+  document.getElementById('picker-title').textContent = name;
+
+  const rect = e.currentTarget.getBoundingClientRect();
+  picker.style.left = Math.min(rect.left, window.innerWidth - 200) + 'px';
+  picker.style.top = (rect.bottom + 6) + 'px';
+  picker.classList.add('show');
+}
+
+document.getElementById('picker').querySelectorAll('.picker-opt').forEach(opt => {
+  opt.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const val = opt.dataset.v;
+    if (currentPickerKey) {
+      if (val === 'none') delete priorities[currentPickerKey];
+      else priorities[currentPickerKey] = val;
+      savePriorities();
+
+      const scrollCol = document.getElementById('tl-' + currentPickerDay);
+      const block = scrollCol.querySelector(`[data-key="${CSS.escape(currentPickerKey)}"]`);
+      if (block) block.dataset.p = val === 'none' ? 'none' : val;
+
+      updateConflicts(currentPickerDay);
+    }
+    document.getElementById('picker').classList.remove('show');
+  });
+});
+
+document.addEventListener('click', () => {
+  document.getElementById('picker').classList.remove('show');
+});
+
+// ── DAY SWITCHING ────────────────────────────────
+function switchDay(key) {
+  currentDay = key;
+  document.querySelectorAll('.day-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.day-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + key).classList.add('active');
+  document.querySelectorAll('.day-tab')[['st','ct','pa','so','ne'].indexOf(key)].classList.add('active');
+}
+
+// ── PRINT ────────────────────────────────────────
+let currentDay = 'st';
+
+// A4 landscape printable width in px at 96dpi ≈ 277mm = ~1050px
+// After margin 8mm each side: 277 - 16 = 261mm ≈ 987px
+// Label col = 100px for print, so tracks get ~887px
+// We calculate scale to fit total timeline width into that
+
+function printDay() {
+  const day = DAYS[currentDay];
+  const totalMin = day.end - day.start;
+  const naturalWidth = totalMin * PX + 40;
+
+  // A4 landscape printable track width (after labels col and margins)
+  const printAvailablePx = 870;
+  const scale = printAvailablePx / naturalWidth;
+
+  // Mark active panel
+  document.querySelectorAll('.day-panel').forEach(p => p.classList.remove('print-active'));
+  const panel = document.getElementById('panel-' + currentDay);
+  panel.classList.add('print-active');
+
+  // Apply scale transform to scroll area
+  const scrollCol = document.getElementById('tl-' + currentDay);
+  scrollCol.style.transformOrigin = 'top left';
+  scrollCol.style.transform = `scaleX(${scale})`;
+  scrollCol.style.width = (naturalWidth) + 'px';
+
+  // Shrink label col slightly
+  const labelsCol = document.getElementById('labels-' + currentDay);
+  labelsCol.style.minWidth = '100px';
+  labelsCol.style.width = '100px';
+  labelsCol.querySelectorAll('.stage-label, .label-spacer').forEach(el => {
+    el.style.width = '100px';
+    el.style.minWidth = '100px';
+  });
+
+  window.print();
+
+  // Restore
+  scrollCol.style.transform = '';
+  scrollCol.style.transformOrigin = '';
+  scrollCol.style.width = '';
+  labelsCol.style.minWidth = '';
+  labelsCol.style.width = '';
+  labelsCol.querySelectorAll('.stage-label, .label-spacer').forEach(el => {
+    el.style.width = '';
+    el.style.minWidth = '';
+  });
+}
+
+// ── INIT ─────────────────────────────────────────
+['st','ct','pa','so','ne'].forEach(buildTimeline);
+</script>
+</body>
+</html>
